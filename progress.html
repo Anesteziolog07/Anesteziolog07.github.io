@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Перенос прогресса · ЭКГ — это просто</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#161a23;font:16px/1.5 system-ui,sans-serif}
+main{max-width:35rem;margin:clamp(20px,8vh,80px) auto;padding:0 18px}
+section{padding:clamp(18px,5vw,32px);border:1px solid #e1e4eb;border-radius:22px;background:#fff}
+header{display:flex;align-items:center;gap:10px;font-weight:650;margin-bottom:20px}
+svg{color:#d82d3b}
+h1{font-size:clamp(24px,6vw,31px);line-height:1.15;margin:0 0 .6em}
+button,a{display:inline-block;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+button{background:#c52637;color:#fff;border:0}
+a{background:#edf1fa;color:#214e95;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #4370aa;outline-offset:3px}
+p{margin:0 0 16px}
+ol{padding-left:1.3em}li{margin:12px 0}
+small{display:block;color:#575f70;margin-top:18px}
+@media(prefers-color-scheme:dark){body{background:#10141c;color:#f5f6fa}section{background:#1b2230;border-color:#323b4d}small{color:#c4cbd7}a{background:#293a55;color:#c1ddff}}
+</style>
+</head>
+<body>
+<main>
+<header><svg width="35" height="28" viewBox="0 0 36 28" aria-hidden="true"><path d="M1 15h8l4-11 6 21 5-15 3 5h8" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ЭКГ — это просто</header>
+<section>
+<h1>Перенос прогресса</h1>
+<p id="status">Открой эту страницу в том браузере, где проходил курс. Для переноса нужен JavaScript.</p>
+<div id="steps" hidden>
+<button id="export" type="button">Скачать прогресс</button>
+<ol>
+<li>Сохрани файл на устройстве.</li>
+<li>Открой профиль на новом сайте. В разделе «Сохранить прогресс» нажми «Восстановить прогресс» и выбери файл.</li>
+</ol>
+<p>Восстановление заменит прогресс на новом сайте. Если уже занимался там, сначала сохрани и его.</p>
+</div>
+<a href="https://ekg-prosto.ru/#profil">Открыть новый профиль</a>
+<small>Старое сохранение останется в браузере. В файле могут быть имя профиля и результаты занятий. Не отправляй его другим людям.</small>
+</section>
+</main>
+<script>
+const statusMessage = document.getElementById('status');
+try {
+  const raw = localStorage.getItem('ekg-navsegda-v3');
+  if (!raw) {
+    statusMessage.textContent = 'Здесь нет сохранения. Открой эту страницу на том же устройстве и в том же браузере, где занимался до переезда.';
+  } else {
+    const data = JSON.parse(raw);
+    if (!data || !Number.isFinite(data.xp)) throw new Error();
+    statusMessage.textContent = 'Нашли сохранение на этом устройстве. Очков — ' + data.xp + '.';
+    document.getElementById('steps').hidden = false;
+    document.getElementById('export').onclick = () => {
+      const code = 'EKG1:' + btoa(unescape(encodeURIComponent(raw)));
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(new Blob([code], {type:'text/plain'}));
+      link.href = url;
+      link.download = 'ekg-progress-github.txt';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
+  }
+} catch {
+  statusMessage.textContent = 'Не удалось прочитать сохранение. Проверь, разрешено ли браузеру хранить данные сайта. Не очищай историю и данные браузера.';
+}
+</script>
+</body>
+</html>
